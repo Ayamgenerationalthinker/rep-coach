@@ -37,7 +37,7 @@ function plan(k){
  const elapsedDone=t<S.start?0:workDays(S.start,t>S.end?S.end:shift(t,-1));
  const rate=elapsedDone?before/elapsedDone:0;
  const proj=Math.round(before+rate*ahead.length+(ahead.length?0:0));
- return{todayTarget:sched[t]??(ahead.length?0:left),sched,total,pace:Math.min(1,elapsed/all),days:ahead.length,left,proj,before,elapsedDone};
+ return{todayTarget:sched[t]??(ahead.length?0:left),sched,total,pace:Math.min(1,(t<S.start?0:workDays(S.start,t>S.end?S.end:shift(t,-1)))/all),days:ahead.length,left,proj,before,elapsedDone};
 }
 const pctOf=k=>{const t=+k.target||0;return t?doneRange(k.id,S.start,S.end)/t:1};
 
@@ -45,7 +45,7 @@ const pctOf=k=>{const t=+k.target||0;return t?doneRange(k.id,S.start,S.end)/t:1}
 function renderHeader(){
  $('hdrDate').textContent=new Date().toLocaleDateString(undefined,{weekday:'long',day:'numeric',month:'long',year:'numeric'});
  let n=0,s=0;S.kpis.forEach(k=>{if(+k.target){n++;s+=Math.min(1,pctOf(k))}});
- const pct=n?Math.round(s/n*100):0;$('ringTxt').textContent=pct+'%';$('ringArc').setAttribute('stroke-dashoffset',314-314*pct/100);
+ const pct=n?Math.round(s/n*100):0;$('ringTxt').textContent=pct+'%';$('ringArc').setAttribute('stroke-dashoffset',339.3-339.3*pct/100);
  const t=today();let td=0;S.kpis.forEach(k=>{if(!k.auto)td+=doneOn(k.id,t)});
  $('hsToday').textContent=td;$('hsCalls').textContent=callsOn(t);
  $('hsDays').textContent=(t<S.start?workDays(S.start,S.end):workDays(t,S.end));
@@ -79,7 +79,7 @@ function renderToday(){
  $('tipBox').innerHTML=`<strong>Tip of the day:</strong> ${esc(TIPS[Math.floor(pd(t)/864e5)%TIPS.length])}`;
  $('planNote').textContent=isWork(pd(t))?'':'Not a work day';
  $('todayList').innerHTML=S.kpis.map(k=>{const p=plan(k),d=doneOn(k.id,t),hit=d>=p.todayTarget;
-  return`<div class="kpiRow"><div><div class="nm">${esc(k.name)}</div><div class="muted">Today: <strong>${d}</strong> of ${p.todayTarget} ${hit&&p.todayTarget?'<span class="pill g">Done</span>':''} · Period: ${p.total}/${esc(k.target)}</div></div>
+  const pr=(+k.target)?Math.min(100,p.total/(+k.target)*100):0;return`<div class="kpiRow"><div><div class="nm">${esc(k.name)}</div><div class="muted">Today <strong>${d}</strong> of ${p.todayTarget} ${hit&&p.todayTarget?'<span class="pill g">Done</span>':''} · Period ${p.total}/${esc(k.target)}</div><div class="mini"><i class="${pr>=100?'ok':''}" style="width:${pr}%"></i></div></div>
   ${k.auto?`<button data-go="calls">Log call</button>`:`<div class="cnt"><button aria-label="Remove one ${esc(k.name)}" data-m="${esc(k.id)}">−</button><output>${d}</output><button class="plus" aria-label="Add one ${esc(k.name)}" data-p="${esc(k.id)}">+</button></div>`}</div>`}).join('');
  const now=new Date(),hm=pad(now.getHours())+':'+pad(now.getMinutes());const B=blocks();
  let cur=-1;B.forEach((b,i)=>{if(hm>=b[0])cur=i});
