@@ -4,8 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Rep coach</title>
-<meta name="claude:search" content="A personal KPI tracker, planner and sales coach for a bank product representative. It builds a day-by-day plan from monthly targets or starter targets, logs sales and customer calls with follow-ups, analyses weak spots and suggests what to improve, and teaches products, forms, objections and scripts through a detailed course with flashcard practice. Red and white mobile-first app that saves on the device and works offline.">
-<meta name="theme-color" content="#b3122a">
+<meta name="claude:search" content="A personal KPI tracker, planner, customer book and sales coach for a bank product representative, with weekly reports and a PIN lock. It builds a day-by-day plan from monthly targets or starter targets, logs sales and customer calls with follow-ups, analyses weak spots and suggests what to improve, and teaches products, forms, objections and scripts through a detailed course with flashcard practice. Red, grey and white mobile-first banking-style app that saves on the device and works offline.">
+<meta name="theme-color" content="#e30613">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon-192.png">
 <style>
@@ -14,9 +14,10 @@
 @font-face{font-family:"Inter Tight";font-style:normal;font-weight:100 900;font-display:swap;src:url(fonts/inter-tight-latin-wght-normal.woff2) format("woff2")}
 </style>
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#f7f6f4,#0f1013);--ink:light-dark(#14151a,#f2f1ee);--soft:light-dark(#5d606a,#a7aab3);--line:light-dark(#e4e2de,#26282e);--card:light-dark(#ffffff,#181a1f);--red:#a8102a;--red2:light-dark(#f8e7ea,#2e1117);--ok:#1d7a47;--warn:#a86400;--shadow:light-dark(0 1px 2px rgba(20,21,26,.05),0 8px 24px rgba(20,21,26,.06),none)}
+:root{color-scheme:light dark;--bg:light-dark(#f3f4f6,#111214);--ink:light-dark(#1d1d1f,#f3f3f4);--soft:light-dark(#66686c,#a3a5aa);--line:light-dark(#e4e5e8,#2a2b2f);--card:light-dark(#ffffff,#1b1c1f);--red:#e30613;--redd:#b8000e;--red2:light-dark(#fdeced,#33090c);--grey:#2c2d30;--ok:#12805c;--warn:#b26b00;--shadow:light-dark(0 1px 2px rgba(17,18,20,.04),0 10px 30px rgba(17,18,20,.07),none)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
 html,body{height:100%}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Inter",system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;overflow-x:clip;-webkit-font-smoothing:antialiased}
 h1,h2,h3,h4{font-family:"Inter Tight","Inter",system-ui,sans-serif;line-height:1.15;margin:0 0 .4em;letter-spacing:-.01em;font-weight:650}h2{font-size:21px}h3{font-size:18px;margin-top:1em}h4{font-size:16px;margin:1.2em 0 .3em}
@@ -49,35 +50,41 @@ th{font-size:14px;color:var(--soft)}
 <body>
 
 <style>
-.appbar{background:#111216;color:#f4f2ee;padding:calc(14px + env(safe-area-inset-top,0px)) 0 0}
+.appbar{position:relative;color:#fff;padding:calc(14px + env(safe-area-inset-top,0px)) 0 56px;background:linear-gradient(140deg,#ef1c25 0%,#e30613 38%,#b8000e 100%);overflow:hidden}
+.appbar::after{content:"";position:absolute;inset:0;background:repeating-linear-gradient(135deg,rgba(255,255,255,.045) 0 2px,transparent 2px 26px),radial-gradient(120% 80% at 100% 0%,rgba(255,255,255,.18),transparent 60%);pointer-events:none}
+.appbar .wrap{position:relative;z-index:1}
 .appbar .top{display:flex;align-items:center;justify-content:space-between;gap:12px}
 .brand{display:flex;align-items:center;gap:10px}
-.brand svg{width:30px;height:30px}
+.brand svg{width:32px;height:32px}
 .brand b{font:750 20px/1 "Inter Tight","Inter",system-ui,sans-serif;letter-spacing:-.02em}
-#hdrDate{color:#9da0a9;font-size:14px}
-.hero{display:grid;grid-template-columns:auto minmax(0,1fr);gap:22px;align-items:center;padding:22px 0 24px}
-.ring{width:132px;height:132px}
+.brand small{display:block;font:500 12px/1.2 "Inter",sans-serif;color:rgba(255,255,255,.8);margin-top:3px}
+.tools{display:flex;gap:8px}
+.ib{width:42px;height:42px;min-height:42px;padding:0;border-radius:50%;background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.28);color:#fff;display:grid;place-items:center}
+.ib svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+#hdrDate{color:rgba(255,255,255,.85);font-size:14px;margin-top:14px}
+.hero{display:grid;grid-template-columns:auto minmax(0,1fr);gap:22px;align-items:center;padding:16px 0 4px}
+.ring{width:136px;height:136px;filter:drop-shadow(0 6px 18px rgba(80,0,5,.35))}
 .ring text{fill:#fff}
 .heroStats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
-.heroStats div{background:#1b1d23;border:1px solid #2a2d35;border-radius:16px;padding:14px 14px 12px}
+.heroStats div{background:rgba(255,255,255,.13);border:1px solid rgba(255,255,255,.24);border-radius:16px;padding:14px 14px 12px;backdrop-filter:blur(6px)}
 .heroStats strong{display:block;font:750 30px/1 "Inter Tight","Inter",system-ui,sans-serif;letter-spacing:-.02em}
-.heroStats span{font-size:13px;color:#9da0a9;display:block;margin-top:6px}
-#focusLine{background:linear-gradient(90deg,#a8102a,#7d0c20);border-radius:16px 16px 0 0;padding:14px 18px;color:#fff;font-size:15px}
-#focusLine strong{font-weight:650}
-nav{position:sticky;top:0;z-index:20;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:saturate(1.4) blur(14px);-webkit-backdrop-filter:saturate(1.4) blur(14px);border-bottom:1px solid var(--line)}
+.heroStats span{font-size:13px;color:rgba(255,255,255,.85);display:block;margin-top:6px}
+.focuswrap{margin-top:-40px;position:relative;z-index:2}
+#focusLine{background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:18px;padding:14px 18px 14px 58px;font-size:15px;box-shadow:0 14px 34px rgba(120,0,8,.14);position:relative}
+#focusLine::before{content:"";position:absolute;left:16px;top:50%;width:28px;height:28px;margin-top:-14px;border-radius:50%;background:var(--red) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12h14M13 6l6 6-6 6'/%3E%3C/svg%3E") center/16px no-repeat}
+#focusLine strong{font-weight:650;color:var(--red)}
+nav{position:sticky;top:0;z-index:20;background:color-mix(in srgb,var(--card) 92%,transparent);backdrop-filter:saturate(1.4) blur(14px);-webkit-backdrop-filter:saturate(1.4) blur(14px);border-bottom:1px solid var(--line)}
 nav .wrap{display:flex;gap:4px;overflow-x:auto;padding-block:8px}
 nav button{border:0;background:none;display:flex;align-items:center;gap:8px;font-weight:600;font-size:15px;color:var(--soft);flex:none;padding:0 14px;border-radius:999px}
-nav svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
-nav button[aria-selected=true]{color:#fff;background:#111216}
-:root[data-theme=dark] nav button[aria-selected=true]{background:var(--red)}
-@media (prefers-color-scheme:dark){:root:not([data-theme=light]) nav button[aria-selected=true]{background:var(--red)}}
+nav svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+nav button[aria-selected=true]{color:#fff;background:var(--red)}
 @media(max-width:760px){
- nav{position:fixed;top:auto;bottom:0;left:0;right:0;border-top:1px solid var(--line);border-bottom:0;padding-bottom:env(safe-area-inset-bottom,0px)}
+ nav{position:fixed;top:auto;bottom:0;left:0;right:0;border-top:1px solid var(--line);border-bottom:0;padding-bottom:env(safe-area-inset-bottom,0px);box-shadow:0 -6px 24px rgba(17,18,20,.06)}
  nav .wrap{justify-content:space-around;padding:6px 4px;gap:0;overflow:visible}
- nav button{flex:1;flex-direction:column;gap:3px;font-size:11.5px;padding:6px 0;min-height:54px;border-radius:14px}
- nav button[aria-selected=true]{color:var(--red);background:var(--red2)}
- :root[data-theme=dark] nav button[aria-selected=true]{color:#fff;background:var(--red)}
- body{padding-bottom:calc(84px + env(safe-area-inset-bottom,0px))}
+ nav button{flex:1;flex-direction:column;gap:3px;font-size:11.5px;padding:6px 0;min-height:56px;border-radius:14px;position:relative}
+ nav button[aria-selected=true]{color:var(--red);background:none}
+ nav button[aria-selected=true]::before{content:"";position:absolute;top:-6px;left:28%;right:28%;height:3px;border-radius:0 0 3px 3px;background:var(--red)}
+ body{padding-bottom:calc(86px + env(safe-area-inset-bottom,0px))}
  .hero{grid-template-columns:1fr;justify-items:center;gap:18px}
  .heroStats{width:100%}
  .heroStats strong{font-size:26px}
@@ -86,15 +93,19 @@ nav button[aria-selected=true]{color:#fff;background:#111216}
 <header class="appbar">
   <div class="wrap">
     <div class="top">
-      <div class="brand"><svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="12" fill="none" stroke="#33363f" stroke-width="4"/><path d="M16 4a12 12 0 0 1 12 12" fill="none" stroke="#ff4d63" stroke-width="4" stroke-linecap="round"/></svg><b>Rep coach</b></div>
-      <div id="hdrDate"></div>
+      <div class="brand"><svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="12" fill="none" stroke="rgba(255,255,255,.3)" stroke-width="4"/><path d="M16 4a12 12 0 0 1 12 12" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round"/></svg><div><b>Rep coach</b><small>E-business and product rep</small></div></div>
+      <div class="tools">
+        <button class="ib" id="lockBtn" aria-label="Lock app" hidden><svg viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg></button>
+        <button class="ib" data-go="kpis" aria-label="KPIs and settings"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button>
+      </div>
     </div>
+    <div id="hdrDate"></div>
     <div class="hero">
       <svg class="ring" viewBox="0 0 132 132" aria-label="Overall progress">
-        <circle cx="66" cy="66" r="54" fill="none" stroke="#24262d" stroke-width="11"/>
-        <circle id="ringArc" cx="66" cy="66" r="54" fill="none" stroke="#ff4d63" stroke-width="11" stroke-linecap="round" transform="rotate(-90 66 66)" stroke-dasharray="339.3" stroke-dashoffset="339.3"/>
+        <circle cx="66" cy="66" r="54" fill="none" stroke="rgba(255,255,255,.22)" stroke-width="11"/>
+        <circle id="ringArc" cx="66" cy="66" r="54" fill="none" stroke="#fff" stroke-width="11" stroke-linecap="round" transform="rotate(-90 66 66)" stroke-dasharray="339.3" stroke-dashoffset="339.3"/>
         <text id="ringTxt" x="66" y="70" text-anchor="middle" style="font:750 30px 'Inter Tight','Inter',sans-serif">0%</text>
-        <text x="66" y="90" text-anchor="middle" style="font:500 11px 'Inter',sans-serif;fill:#9da0a9">of period target</text>
+        <text x="66" y="90" text-anchor="middle" style="font:500 11px 'Inter',sans-serif;fill:rgba(255,255,255,.85)">of period target</text>
       </svg>
       <div class="heroStats">
         <div><strong id="hsToday">0</strong><span>done today</span></div>
@@ -102,16 +113,16 @@ nav button[aria-selected=true]{color:#fff;background:#111216}
         <div><strong id="hsDays">0</strong><span>work days left</span></div>
       </div>
     </div>
-    <div id="focusLine"></div>
   </div>
 </header>
+<div class="wrap focuswrap"><div id="focusLine"></div></div>
 <nav aria-label="Sections"><div class="wrap" role="tablist">
   <button role="tab" data-t="today" aria-selected="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11.5 12 5l8 6.5V20a1 1 0 0 1-1 1h-4.5v-6h-5v6H5a1 1 0 0 1-1-1z"/></svg><span>Today</span></button>
   <button role="tab" data-t="plan"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5" width="16" height="16" rx="2.5"/><path d="M8 3v4M16 3v4M4 10h16M8 14h3M8 17h6"/></svg><span>Plan</span></button>
+  <button role="tab" data-t="cust"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.6-3.6 3.2-5.5 6.5-5.5s5.9 1.9 6.5 5.5M16 4.8a3.5 3.5 0 0 1 0 6.4M18.5 14.8c1.7.7 2.8 2.4 3 5.2"/></svg><span>Customers</span></button>
   <button role="tab" data-t="calls"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.6 3.5h2.6l1.4 4-2 1.4a11 11 0 0 0 6.5 6.5l1.4-2 4 1.4v2.6a2 2 0 0 1-2.2 2A16.5 16.5 0 0 1 4.6 5.7a2 2 0 0 1 2-2.2z"/></svg><span>Calls</span></button>
   <button role="tab" data-t="learn"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7.5 12 3l9 4.5-9 4.5z"/><path d="M7 9.8V15c0 1.7 2.2 3 5 3s5-1.3 5-3V9.8M21 7.5V13"/></svg><span>Learn</span></button>
-  <button role="tab" data-t="coach"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h16M7 16V11M12 16V6M17 16v-7"/></svg><span>Coach</span></button>
-  <button role="tab" data-t="kpis"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="4"/><circle cx="12" cy="12" r=".8" fill="currentColor"/></svg><span>KPIs</span></button>
+  <button role="tab" data-t="coach"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h16M7 16V11M12 16V6M17 16v-7"/></svg><span>Reports</span></button>
 </div></nav>
 
 <style>
@@ -196,6 +207,34 @@ nav button[aria-selected=true]{color:#fff;background:#111216}
 .steps{padding-left:1.25em;margin:.4em 0}
 .steps li{margin:5px 0}
 </style>
+<style>
+.cust{display:grid;grid-template-columns:auto minmax(0,1fr);gap:12px;padding:14px 0;border-bottom:1px solid var(--line)}
+.cust:last-child{border-bottom:0}
+.av{width:44px;height:44px;border-radius:50%;background:var(--red2);color:var(--red);display:grid;place-items:center;font:700 16px "Inter Tight",sans-serif}
+.cust .nm{font-weight:650}
+.acts{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+.acts a,.acts button{min-height:38px;display:inline-flex;align-items:center;gap:6px;padding:0 12px;border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--ink);text-decoration:none;font-size:14px;font-weight:550}
+.acts a.wa{border-color:#1f9d55;color:#1f9d55}
+.statrow{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:10px 0}
+.stat{background:var(--bg);border-radius:14px;padding:12px}
+.stat strong{display:block;font:750 24px/1 "Inter Tight",sans-serif}
+.stat span{font-size:13px;color:var(--soft)}
+</style>
+<section class="tab" id="t-cust">
+  <div class="card">
+    <div class="row" style="justify-content:space-between"><h2 style="margin:0">Customers</h2><button class="pri" id="custAdd">Add customer</button></div>
+    <p class="muted">Every account, wallet or product you sell, with the customer's name and number for follow-up. Tap + on Today and you'll be offered this form automatically.</p>
+    <div class="statrow" id="custStats"></div>
+    <label for="custQ">Search</label>
+    <input id="custQ" type="search" placeholder="Name, number or product">
+    <div class="row" style="margin-top:8px"><select id="custF" style="width:auto"><option value="all">All products</option></select><select id="custW" style="width:auto"><option value="all">Any time</option><option value="week">This week</option><option value="today">Today</option><option value="follow">Open follow-ups</option></select></div>
+    <div id="custList"></div>
+  </div>
+  <div class="banner"><strong>Customer privacy.</strong> <span class="muted">Save only a name, phone number and what they took. Never save account numbers, Ghana Card numbers, PINs or balances. Set a PIN lock in Settings, follow your branch's data rules, and clear old records you no longer need.</span>
+    <div class="row" style="margin-top:10px"><button id="custCsv">Copy as spreadsheet (CSV)</button><button id="custOld">Clear records older than 90 days</button><span class="muted" id="custMsg"></span></div>
+  </div>
+</section>
+
 <section class="tab" id="t-calls">
   <div class="banner"><strong>Protect customer data.</strong> <span class="muted">Get call lists only through your supervisor. Log initials or a reference here, never full account numbers, and never ask a customer for their PIN or OTP.</span></div>
   <div class="card">
@@ -266,7 +305,36 @@ mark{background:#ffe08a;color:#16171b}
 .ins strong{display:block}
 .big{font-size:34px;font-weight:800;line-height:1}
 </style>
+<style>
+.rep{background:var(--card);border:1px solid var(--line);border-radius:18px;overflow:hidden;box-shadow:var(--shadow);margin:14px 0}
+.rephead{background:linear-gradient(140deg,#e30613,#b8000e);color:#fff;padding:18px 20px}
+.rephead h2{margin:0;font-size:22px}
+.rephead p{margin:4px 0 0;color:rgba(255,255,255,.88);font-size:14px}
+.repbody{padding:16px 20px 20px}
+.kgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr));gap:10px;margin:12px 0}
+.kbox{background:var(--bg);border-radius:14px;padding:12px}
+.kbox strong{display:block;font:750 26px/1 "Inter Tight",sans-serif}
+.kbox span{font-size:13px;color:var(--soft)}
+.kbox em{font-style:normal;font-size:12px;font-weight:600}
+.up{color:var(--ok)}.down{color:var(--red)}
+@media print{nav,.appbar,.focuswrap,.tab:not(#t-coach),#t-coach>*:not(.rep),.noprint{display:none!important}body{background:#fff;padding:0}.rep{box-shadow:none;border:0}}
+</style>
 <section class="tab" id="t-coach">
+  <div class="rep">
+    <div class="rephead"><h2 id="repTitle">Weekly report</h2><p id="repRange"></p></div>
+    <div class="repbody">
+      <div class="row noprint"><label for="repWeek" style="margin:0">Week</label><select id="repWeek" style="width:auto"></select>
+        <label class="chk" style="margin-left:auto!important"><input type="checkbox" id="repNames">Include customer names</label></div>
+      <div id="repView"></div>
+      <div class="row noprint" style="margin-top:14px">
+        <button class="pri" id="repCopy">Copy report</button>
+        <button id="repShare">Share</button>
+        <a id="repWa" class="acts" style="margin:0" target="_blank" rel="noopener"></a>
+        <button id="repPrint">Save as PDF</button>
+        <span class="muted" id="repMsg"></span>
+      </div>
+    </div>
+  </div>
   <div class="card">
     <h2>What to improve this week</h2>
     <div id="topFix"></div>
@@ -289,12 +357,6 @@ mark{background:#ffe08a;color:#16171b}
   <div class="card">
     <h2>Calls by list</h2>
     <div class="tbl" id="listTable"></div>
-  </div>
-  <div class="card">
-    <h2>Weekly report for your supervisor</h2>
-    <p class="muted">Ready-made summary of the last 7 days. Copy it into a message or email.</p>
-    <div class="script" id="report"></div>
-    <div class="row" style="margin-top:8px"><button id="repCopy">Copy report</button><span class="muted" id="repMsg"></span></div>
   </div>
 </section>
 
@@ -335,6 +397,12 @@ mark{background:#ffe08a;color:#16171b}
     <p class="muted">Or save the index.html file to your phone and open it in your browser.</p>
   </div>
   <div class="card">
+    <h2>PIN lock</h2>
+    <p class="muted">Protects the customer names and numbers on this phone. It locks when you open it, after 5 minutes away, or when you tap the lock in the header. If you forget the PIN, you'll have to clear the app's data, so keep a backup.</p>
+    <div class="grid2"><div><label for="pin1">New PIN (4 to 6 digits)</label><input id="pin1" type="password" inputmode="numeric" maxlength="6" autocomplete="new-password"></div><div><label for="pin2">Repeat PIN</label><input id="pin2" type="password" inputmode="numeric" maxlength="6" autocomplete="new-password"></div></div>
+    <div class="row" style="margin-top:10px"><button class="pri" id="pinSet">Set PIN</button><button id="pinOff">Remove PIN</button><span class="muted" id="pinMsg"></span></div>
+  </div>
+  <div class="card">
     <h2>Back up your data</h2>
     <p class="muted">Your data lives only in this browser on this device. Copy a backup now and then; paste it to restore or move to another phone.</p>
     <div class="row"><button id="bkCopy" class="pri">Copy backup</button><span class="muted" id="bkMsg"></span></div>
@@ -347,36 +415,68 @@ mark{background:#ffe08a;color:#16171b}
 </main>
 
 <style>
+dialog{border:0;border-radius:22px;padding:0;width:min(520px,calc(100% - 24px));background:var(--card);color:var(--ink);box-shadow:0 30px 80px rgba(0,0,0,.3)}
+dialog::backdrop{background:rgba(17,18,20,.55);backdrop-filter:blur(3px)}
+.dh{background:linear-gradient(140deg,#e30613,#b8000e);color:#fff;padding:16px 20px}
+.dh h2{margin:0;font-size:20px}
+.db{padding:6px 20px 20px}
+#toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(100px + env(safe-area-inset-bottom,0px));z-index:50;background:var(--grey);color:#fff;border-radius:16px;padding:10px 10px 10px 16px;display:flex;gap:12px;align-items:center;box-shadow:0 14px 40px rgba(0,0,0,.3);width:max-content;max-width:calc(100% - 24px)}
+#toast button{background:var(--red);border:0;color:#fff;border-radius:12px;min-height:40px;font-weight:600}
+@media(min-width:761px){#toast{bottom:24px}}
+#lock{position:fixed;inset:0;z-index:100;background:linear-gradient(160deg,#ef1c25,#b8000e);color:#fff;display:grid;place-items:center;padding:24px}
+#lock .box{width:min(340px,100%);text-align:center}
+#lock h2{font-size:26px;margin:14px 0 6px}
+#lock input{background:rgba(255,255,255,.15);border:1px solid rgba(255,255,255,.4);color:#fff;text-align:center;font-size:28px;letter-spacing:.4em;margin-top:16px}
+#lock button{width:100%;margin-top:12px;background:#fff;color:#b8000e;border:0;font-weight:700}
+</style>
+<dialog id="custDlg">
+  <form method="dialog" id="custForm">
+    <div class="dh"><h2 id="custDlgT">Customer details</h2></div>
+    <div class="db">
+      <label for="cuName">Full name</label><input id="cuName" required autocomplete="off">
+      <label for="cuPhone">Phone number</label><input id="cuPhone" type="tel" inputmode="tel" placeholder="024 000 0000" autocomplete="off">
+      <label for="cuKpi">Product taken</label><select id="cuKpi"></select>
+      <label for="cuNotes">Notes</label><textarea id="cuNotes" rows="2" placeholder="e.g. Opened savings, wants Edu-Shield info later"></textarea>
+      <label for="cuFollow">Follow-up date (optional)</label><input id="cuFollow" type="date">
+      <label class="chk" id="cuCountWrap"><input type="checkbox" id="cuCount" checked>Also count this as a sale today</label>
+      <p class="muted">No account, Ghana Card or PIN numbers.</p>
+      <div class="row" style="justify-content:flex-end;margin-top:8px"><button type="button" id="cuCancel">Cancel</button><button class="pri" type="submit">Save customer</button></div>
+    </div>
+  </form>
+</dialog>
+<div id="toast" hidden><span id="toastTxt"></span><button id="toastBtn">Add customer</button></div>
+<div id="lock" hidden><form class="box" id="lockForm"><svg viewBox="0 0 32 32" width="56" height="56" aria-hidden="true"><circle cx="16" cy="16" r="12" fill="none" stroke="rgba(255,255,255,.3)" stroke-width="4"/><path d="M16 4a12 12 0 0 1 12 12" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round"/></svg><h2>Rep coach</h2><p>Enter your PIN</p><input id="lockPin" type="password" inputmode="numeric" maxlength="6" autocomplete="current-password" aria-label="PIN"><button type="submit">Unlock</button><p id="lockMsg"></p></form></div>
+
+<style>
 /* refined components */
-main.wrap{padding-top:6px}
+main.wrap{padding-top:10px}
 .card h2{font-size:20px}
 button{border-radius:12px;font-weight:550;transition:background .15s,transform .1s}
 button:active{transform:scale(.97)}
-button.pri{background:#111216;border-color:#111216}
-:root[data-theme=dark] button.pri{background:var(--red);border-color:var(--red)}
-@media (prefers-color-scheme:dark){:root:not([data-theme=light]) button.pri{background:var(--red);border-color:var(--red)}}
+button.pri{background:var(--red);border-color:var(--red);color:#fff;box-shadow:0 6px 16px rgba(227,6,19,.22)}
 .cnt button{width:46px;height:46px;min-height:46px;border-radius:50%;font-size:22px;line-height:1}
-.cnt button.plus{background:var(--red);border-color:var(--red);box-shadow:0 4px 12px rgba(168,16,42,.28)}
+.cnt button.plus{background:var(--red);border-color:var(--red);color:#fff;box-shadow:0 6px 14px rgba(227,6,19,.3)}
 .kpiRow{padding:14px 0}
 .mini{height:6px;background:var(--line);border-radius:4px;margin-top:8px;overflow:hidden}
 .mini i{display:block;height:100%;background:var(--red);border-radius:4px}
 .mini i.ok{background:var(--ok)}
-.motiv{background:#111216;color:#f4f2ee;border:0;padding:26px 24px 22px}
-.motiv::before{display:none}
-.motiv .lbl{color:#ff7a8a}
-.motiv .act{color:#b9bbc3}
-.motiv .q{position:absolute;right:18px;top:6px;font:800 96px/1 "Inter Tight",serif;color:#24262d;pointer-events:none}
-.tip{background:var(--card);border:1px solid var(--line);border-left:4px solid var(--red)}
+.motiv{background:var(--grey);color:#f3f3f4;border:0;padding:26px 24px 22px;box-shadow:var(--shadow)}
+.motiv::before{display:block;width:5px;background:var(--red)}
+.motiv .lbl{color:#ff6b73}
+.motiv .act{color:#c9cacd}
+.motiv .q{position:absolute;right:18px;top:6px;font:800 96px/1 "Inter Tight",serif;color:#3b3c40;pointer-events:none}
+.tip{background:var(--card);border:1px solid var(--line);border-left:4px solid var(--red);box-shadow:var(--shadow)}
 .banner{border:1px solid var(--line);background:var(--card);border-left:4px solid var(--warn);border-radius:14px}
-.flash{background:#111216;border:1px solid #24262d}
+.flash{background:var(--grey);border:0}
 .flash .q{font-family:"Inter Tight","Inter",sans-serif;letter-spacing:-.01em}
-.flash .a{color:#ffb3bd}
+.flash .a{color:#ffb3b8}
 .pill{font-weight:550}
 details.mod{border:1px solid var(--line);background:var(--card);box-shadow:var(--shadow)}
+details.mod[open]>summary{color:var(--red)}
 .blk{border-radius:14px}
 .blk.now{border-color:var(--red);background:var(--red2)}
 input,select,textarea{border-radius:12px;background:var(--card)}
-#t-today .card:first-of-type{margin-top:16px}
+.bar i{background:linear-gradient(90deg,#ef1c25,#b8000e)}
 </style>
 <script src="content.js"></script>
 <script src="app.js"></script>

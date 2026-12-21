@@ -1,4 +1,4 @@
-const CACHE='repcoach-v3';
+const CACHE='repcoach-v4';
 const FILES=['./','./index.html','./app.js','./content.js','./manifest.webmanifest','./icon-192.png','./icon-512.png','./fonts/inter-latin-wght-normal.woff2','./fonts/inter-latin-ext-wght-normal.woff2','./fonts/inter-tight-latin-wght-normal.woff2'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(CACHE).then(c=>c.addAll(FILES)));self.skipWaiting()});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x!==CACHE).map(x=>caches.delete(x)))));self.clients.claim()});

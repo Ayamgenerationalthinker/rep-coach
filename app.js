@@ -5,7 +5,7 @@ let mem=null;
 const load=()=>{try{const s=localStorage.getItem(KEY);return s?JSON.parse(s):mem}catch(e){return mem}};
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){mem=JSON.parse(JSON.stringify(S))}};
 const monthBounds=()=>{const d=new Date();return[ds(new Date(d.getFullYear(),d.getMonth(),1)),ds(new Date(d.getFullYear(),d.getMonth()+1,0))]};
-const fresh=()=>{const[a,b]=monthBounds();const st=today()>a?today():a;return{v:2,mode:'starter',start:st,end:b,off:'',sat:false,kpis:[],logs:{},calls:[],checks:{},refl:{},draft:{},score:{got:0,miss:0},deckScore:{},learned:{},know:{}}};
+const fresh=()=>{const[a,b]=monthBounds();const st=today()>a?today():a;return{v:2,mode:'starter',start:st,end:b,off:'',sat:false,kpis:[],logs:{},calls:[],checks:{},refl:{},draft:{},score:{got:0,miss:0},deckScore:{},learned:{},know:{},customers:[],pin:null}};
 let S=load()||fresh();
 {const f=fresh();for(const k of Object.keys(f))if(S[k]===undefined)S[k]=f[k]}
 /* Starter targets are monthly (about 22 work days); scale them to the period. */
@@ -85,7 +85,8 @@ function renderToday(){
  let cur=-1;B.forEach((b,i)=>{if(hm>=b[0])cur=i});
  $('dayBlocks').innerHTML=B.map((b,i)=>`<div class="blk${i===cur?' now':''}"><time>${b[0]}${i===cur?' · now':''}</time><span>${esc(b[1])}</span></div>`).join('');
  const due=S.calls.filter(c=>c.follow&&c.follow<=t&&!c.closed).sort((a,b)=>a.follow<b.follow?-1:1);
- $('dueList').innerHTML=due.length?due.map(callHtml).join(''):'<p class="muted">No follow-ups due. Set a follow-up date whenever a customer promises to come in.</p>';
+ const dueC=S.customers.filter(c=>c.follow&&c.follow<=t&&!c.closed);
+ $('dueList').innerHTML=(due.length||dueC.length)?dueC.map(custHtml).join('')+due.map(callHtml).join(''):'<p class="muted">No follow-ups due. Set a follow-up date whenever a customer promises to come in.</p>';
  const ch=S.checks[t]||{};
  $('routine').innerHTML=ROUTINE.map((r,i)=>`<label class="chk"><input type="checkbox" data-r="${i}" ${ch[i]?'checked':''}><span>${esc(r)}</span></label>`).join('');
  const rf=S.refl[t]||{};for(const[id,k]of[['refWell','w'],['refMiss','m'],['refLearn','l']])if(document.activeElement!==$(id))$(id).value=rf[k]||'';
@@ -202,7 +203,7 @@ function renderCoach(){
  $('listTable').innerHTML=E.length?`<table class="stack"><thead><tr><th>List</th><th>Calls</th><th>Positive</th><th>No answer</th></tr></thead><tbody>${E.map(([l,v])=>`<tr><td>${esc(listName(l))}</td><td>${v.n}</td><td>${Math.round(v.p/v.n*100)}%</td><td>${Math.round(v.na/v.n*100)}%</td></tr>`).join('')}</tbody></table>`:'<p class="muted">No calls logged yet.</p>';
  const w0=shift(t,-6),lines=S.kpis.map(k=>`- ${k.name}: ${doneRange(k.id,w0,t)} this week, ${doneRange(k.id,S.start,S.end)} of ${k.target} for the period`);
  const wc=S.calls.filter(c=>c.date>=w0&&c.date<=t),wp=wc.filter(c=>outc(c.out).pos).length;
- $('report').textContent=`Weekly update, ${fmtD(w0)} to ${fmtD(t)}\n\n${lines.join('\n')}\n\nCalls: ${wc.length} made, ${wp} positive (${wc.length?Math.round(wp/wc.length*100):0}%).\nFocus next week: ${fix.slice(0,2).map(a=>a.t).join('; ')||'keep the pace'}.`;
+ renderReport();
 }
 
 /* =================== KPIS =================== */
@@ -216,17 +217,113 @@ function renderKpis(){
 }
 function renderFix(){const d=$('fixDate').value;if(!d)return;$('fixList').innerHTML=S.kpis.filter(k=>!k.auto).map(k=>`<div class="kpiRow"><div class="nm">${esc(k.name)}</div><div class="cnt"><button aria-label="Remove one" data-fm="${esc(k.id)}">−</button><output>${doneOn(k.id,d)}</output><button class="plus" aria-label="Add one" data-fp="${esc(k.id)}">+</button></div></div>`).join('')}
 
+
+/* =================== CUSTOMERS =================== */
+const kName=id=>(S.kpis.find(k=>k.id===id)||{}).name||id||'Other';
+const kShort=id=>kName(id).split(' (')[0];
+const initials=n=>String(n||'?').trim().split(/\s+/).slice(0,2).map(w=>w[0]||'').join('').toUpperCase();
+const waNum=p=>{let d=String(p||'').replace(/\D/g,'');if(d.startsWith('0'))d='233'+d.slice(1);return d};
+function custHtml(c){const tel=String(c.phone||'').replace(/[^\d+]/g,'');return`<div class="cust"><div class="av">${esc(initials(c.name))}</div><div><div class="row" style="justify-content:space-between;gap:6px"><span class="nm">${esc(c.name)}</span><span class="pill">${esc(kShort(c.kpi))}</span></div><div class="muted">${esc(c.phone||'No number')} · ${esc(fmtD(c.date))}${c.follow?` · follow up ${esc(fmtD(c.follow))}`:''}${c.closed?' · done':''}</div>${c.notes?`<div style="margin-top:4px">${esc(c.notes)}</div>`:''}<div class="acts">${tel?`<a href="tel:${esc(tel)}">Call</a><a class="wa" href="https://wa.me/${esc(waNum(c.phone))}" target="_blank" rel="noopener">WhatsApp</a>`:''}${c.follow&&!c.closed?`<button data-cfd="${c.id}">Follow-up done</button>`:''}<button data-ce="${c.id}">Edit</button><button data-cdel="${c.id}">Delete</button></div></div></div>`}
+function renderCust(){
+ const f=$('custF'),cur=f.value;f.innerHTML='<option value="all">All products</option>'+S.kpis.filter(k=>!k.auto).map(k=>`<option value="${esc(k.id)}">${esc(kShort(k.id))}</option>`).join('');f.value=[...f.options].some(o=>o.value===cur)?cur:'all';
+ $('cuKpi').innerHTML=S.kpis.filter(k=>!k.auto).map(k=>`<option value="${esc(k.id)}">${esc(kName(k.id))}</option>`).join('');
+ const q=$('custQ').value.trim().toLowerCase(),w=$('custW').value,t=today(),wk=weekStart(t);
+ let A=S.customers.slice().sort((a,b)=>b.ts-a.ts);
+ if(f.value!=='all')A=A.filter(c=>c.kpi===f.value);
+ if(w==='today')A=A.filter(c=>c.date===t);if(w==='week')A=A.filter(c=>c.date>=wk);if(w==='follow')A=A.filter(c=>c.follow&&!c.closed);
+ if(q)A=A.filter(c=>(c.name+' '+c.phone+' '+kName(c.kpi)+' '+(c.notes||'')).toLowerCase().includes(q));
+ $('custList').innerHTML=A.length?A.slice(0,300).map(custHtml).join(''):`<p class="muted" style="margin-top:14px">${S.customers.length?'No customers match.':'No customers yet. Tap + on Today after a sale, or Add customer above.'}</p>`;
+ const wkN=S.customers.filter(c=>c.date>=wk).length,fu=S.customers.filter(c=>c.follow&&!c.closed).length;
+ $('custStats').innerHTML=`<div class="stat"><strong>${S.customers.length}</strong><span>total</span></div><div class="stat"><strong>${wkN}</strong><span>this week</span></div><div class="stat"><strong>${fu}</strong><span>follow-ups</span></div>`;
+}
+let editId=null,fromPlus=false;
+function openCust(kpi,c,plus){editId=c?c.id:null;fromPlus=!!plus;renderCust();
+ $('custDlgT').textContent=c?'Edit customer':'Customer details';$('cuName').value=c?c.name:'';$('cuPhone').value=c?c.phone||'':'';$('cuNotes').value=c?c.notes||'':'';$('cuFollow').value=c?c.follow||'':'';
+ if(kpi||c)$('cuKpi').value=c?c.kpi:kpi;$('cuCountWrap').hidden=!!(c||plus);$('cuCount').checked=true;
+ try{$('custDlg').showModal()}catch(e){$('custDlg').setAttribute('open','')}setTimeout(()=>$('cuName').focus(),50)}
+const closeDlg=()=>{try{$('custDlg').close()}catch(e){$('custDlg').removeAttribute('open')}};
+$('cuCancel').onclick=closeDlg;
+$('custForm').addEventListener('submit',e=>{e.preventDefault();const name=$('cuName').value.trim();if(!name){$('cuName').focus();return}
+ const rec={name,phone:$('cuPhone').value.trim(),kpi:$('cuKpi').value,notes:$('cuNotes').value.trim(),follow:$('cuFollow').value};
+ if(editId){Object.assign(S.customers.find(c=>c.id===editId)||{},rec)}else{S.customers.push({id:uid(),ts:Date.now(),date:today(),closed:false,...rec});if(!fromPlus&&$('cuCount').checked){S.logs[today()]=S.logs[today()]||{};S.logs[today()][rec.kpi]=(S.logs[today()][rec.kpi]||0)+1}}
+ save();closeDlg();all();hideToast()});
+$('custAdd').onclick=()=>openCust(null,null,false);
+['custQ','custF','custW'].forEach(id=>$(id).addEventListener('input',renderCust));
+let tT=null,tK=null;
+function toast(kpi){tK=kpi;$('toastTxt').textContent='+1 '+kShort(kpi);$('toast').hidden=false;clearTimeout(tT);tT=setTimeout(hideToast,7000)}
+function hideToast(){$('toast').hidden=true}
+$('toastBtn').onclick=()=>{hideToast();openCust(tK,null,true)};
+$('custCsv').onclick=()=>{const rows=[['Date','Name','Phone','Product','Notes','Follow-up']].concat(S.customers.map(c=>[c.date,c.name,c.phone,kName(c.kpi),c.notes||'',c.follow||'']));const csv=rows.map(r=>r.map(v=>'"'+String(v).replace(/"/g,'""')+'"').join(',')).join('\n');copy(csv,'custMsg','Copied. Paste into Google Sheets or Excel.',()=>{$('custMsg').textContent='Copy blocked here.'})};
+$('custOld').onclick=e=>{const b=e.target;const cut=shift(today(),-90),n=S.customers.filter(c=>c.date<cut).length;if(!n){$('custMsg').textContent='Nothing older than 90 days.';return}if(!b.dataset.sure){b.dataset.sure=1;b.textContent=`Tap again to delete ${n} record${n>1?'s':''}`;return}S.customers=S.customers.filter(c=>c.date>=cut);save();all();b.dataset.sure='';b.textContent='Clear records older than 90 days';$('custMsg').textContent='Old records cleared.'};
+
+/* =================== REPORTS =================== */
+const weekStart=d=>{const x=pd(d),w=(x.getDay()+6)%7;x.setDate(x.getDate()-w);return ds(x)};
+function fillWeeks(){const sel=$('repWeek'),cur=sel.value,ws=weekStart(today());let h='';for(let i=0;i<12;i++){const a=shift(ws,-7*i);h+=`<option value="${a}">${i===0?'This week':i===1?'Last week':''}${i<2?' · ':''}${fmtD(a)} to ${fmtD(shift(a,6))}</option>`}sel.innerHTML=h;sel.value=cur&&[...sel.options].some(o=>o.value===cur)?cur:ws}
+function buildReport(){
+ const a=$('repWeek').value||weekStart(today()),b=shift(a,6),pa=shift(a,-7),pb=shift(a,-1),t=today(),end=b<t?b:t;
+ const K=S.kpis.filter(k=>!k.auto&&+k.target);
+ const rows=K.map(k=>({k,n:doneRange(k.id,a,b),p:doneRange(k.id,pa,pb),tot:doneRange(k.id,S.start,S.end)}));
+ const C=S.calls.filter(c=>c.date>=a&&c.date<=b),pos=C.filter(c=>outc(c.out).pos).length,na=C.filter(c=>c.out==='na').length;
+ const CU=S.customers.filter(c=>c.date>=a&&c.date<=b);
+ const days=workList(a,end);const dayTot=days.map(d=>[d,K.reduce((n,k)=>n+doneOn(k.id,d),0)]);const best=dayTot.slice().sort((x,y)=>y[1]-x[1])[0];
+ const total=rows.reduce((n,r)=>n+r.n,0),ptotal=rows.reduce((n,r)=>n+r.p,0);
+ const refl=days.map(d=>S.refl[d]).filter(r=>r&&(r.w||r.l));
+ const fix=analyse().filter(x=>x.lv!=='good').sort((x,y)=>y.w-x.w).slice(0,3);
+ return{a,b,rows,C,pos,na,CU,days,dayTot,best,total,ptotal,refl,fix};
+}
+function reportText(R,names){
+ const L=[];L.push(`WEEKLY REPORT · ${fmtD(R.a)} to ${fmtD(R.b)}`);L.push('E-business and product rep, Premier Towers');L.push('');
+ L.push(`Total sales logged: ${R.total} (previous week: ${R.ptotal})`);L.push('');L.push('By KPI (this week · period to date / target):');
+ R.rows.forEach(r=>L.push(`- ${r.k.name}: ${r.n} · ${r.tot}/${r.k.target}`));L.push('');
+ L.push(`Calls: ${R.C.length} made, ${R.pos} positive (${R.C.length?Math.round(R.pos/R.C.length*100):0}%), ${R.na} unanswered`);
+ L.push(`Customers captured: ${R.CU.length}`);
+ if(names&&R.CU.length){R.CU.forEach(c=>L.push(`  · ${c.name}: ${kShort(c.kpi)}`))}
+ if(R.best&&R.best[1])L.push(`Best day: ${fmtD(R.best[0])} (${R.best[1]} sales)`);
+ L.push('');L.push('Focus next week:');(R.fix.length?R.fix:[{t:'Keep the pace on every KPI'}]).forEach(f=>L.push(`- ${f.t}`));
+ if(R.refl.length){L.push('');L.push('Lessons noted:');R.refl.slice(-3).forEach(r=>L.push(`- ${r.l||r.w}`))}
+ return L.join('\n');
+}
+function renderReport(){
+ fillWeeks();const R=buildReport(),names=$('repNames').checked;
+ $('repTitle').textContent='Weekly report';$('repRange').textContent=`${fmtD(R.a)} to ${fmtD(R.b)} · ${R.days.length} work day${R.days.length===1?'':'s'} so far`;
+ const diff=R.total-R.ptotal,mx=Math.max(1,...R.dayTot.map(d=>d[1]));
+ $('repView').innerHTML=`<div class="kgrid"><div class="kbox"><strong>${R.total}</strong><span>sales logged</span><br><em class="${diff>=0?'up':'down'}">${diff>=0?'+':''}${diff} vs last week</em></div><div class="kbox"><strong>${R.C.length}</strong><span>calls made</span><br><em>${R.C.length?Math.round(R.pos/R.C.length*100):0}% positive</em></div><div class="kbox"><strong>${R.CU.length}</strong><span>customers captured</span></div><div class="kbox"><strong>${R.best&&R.best[1]?esc(fmtD(R.best[0]).split(',')[0]):'·'}</strong><span>best day</span></div></div>
+ <h4>By KPI</h4><div class="tbl"><table><thead><tr><th>KPI</th><th>This week</th><th>Last week</th><th>Period / target</th></tr></thead><tbody>${R.rows.map(r=>`<tr><td>${esc(r.k.name.split(' (')[0])}</td><td><strong>${r.n}</strong></td><td>${r.p}</td><td>${r.tot} / ${esc(r.k.target)}</td></tr>`).join('')}</tbody></table></div>
+ <h4>Day by day</h4>${R.dayTot.length?R.dayTot.map(([d,n])=>`<div class="row" style="flex-wrap:nowrap;margin:6px 0"><span style="width:7.5em;flex:none" class="muted">${esc(fmtD(d))}</span><div class="bar" style="flex:1"><i style="width:${n/mx*100}%"></i></div><strong style="width:2.5em;text-align:right">${n}</strong></div>`).join(''):'<p class="muted">No work days yet this week.</p>'}
+ ${names&&R.CU.length?`<h4>Customers</h4>${R.CU.map(c=>`<div class="muted">${esc(c.name)} · ${esc(kShort(c.kpi))}</div>`).join('')}`:''}
+ <h4>Focus next week</h4><ul class="steps">${(R.fix.length?R.fix:[{t:'Keep the pace on every KPI'}]).map(f=>`<li>${esc(f.t)}</li>`).join('')}</ul>`;
+ const txt=reportText(R,names);$('repView').dataset.txt=txt;
+ $('repWa').innerHTML=`<a class="wa" href="https://wa.me/?text=${encodeURIComponent(txt)}" target="_blank" rel="noopener">WhatsApp</a>`;
+ $('repShare').hidden=!navigator.share;
+}
+$('repWeek').addEventListener('change',renderReport);$('repNames').addEventListener('change',renderReport);
+$('repCopy').onclick=()=>copy($('repView').dataset.txt,'repMsg','Report copied.',()=>{$('repMsg').textContent='Copy blocked here.'});
+$('repShare').onclick=async()=>{try{await navigator.share({title:'Weekly report',text:$('repView').dataset.txt})}catch(e){}};
+$('repPrint').onclick=()=>{try{window.print()}catch(e){$('repMsg').textContent='Saving as PDF works in the installed app or browser.'}};
+
+/* =================== PIN LOCK =================== */
+const hashPin=async(pin,salt)=>{const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(salt+':'+pin));return[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('')};
+const lockNow=()=>{if(!S.pin)return;$('lock').hidden=false;$('lockPin').value='';$('lockMsg').textContent='';setTimeout(()=>$('lockPin').focus(),50)};
+$('lockForm').addEventListener('submit',async e=>{e.preventDefault();try{if(await hashPin($('lockPin').value,S.pin.salt)===S.pin.h){$('lock').hidden=true}else{$('lockMsg').textContent='Wrong PIN. Try again.';$('lockPin').value=''}}catch(x){$('lock').hidden=true}});
+$('pinSet').onclick=async()=>{const a=$('pin1').value,b=$('pin2').value;if(!/^\d{4,6}$/.test(a)){$('pinMsg').textContent='Use 4 to 6 digits.';return}if(a!==b){$('pinMsg').textContent='The PINs don\'t match.';return}try{const salt=uid()+uid();S.pin={salt,h:await hashPin(a,salt)};save();$('pin1').value=$('pin2').value='';$('pinMsg').textContent='PIN set. The app will ask for it next time.';$('lockBtn').hidden=false}catch(e){$('pinMsg').textContent='PIN lock isn\'t supported in this browser.'}};
+$('pinOff').onclick=()=>{S.pin=null;save();$('pinMsg').textContent='PIN removed.';$('lockBtn').hidden=true};
+$('lockBtn').onclick=lockNow;
+let hiddenAt=0;document.addEventListener('visibilitychange',()=>{if(document.hidden)hiddenAt=Date.now();else if(S.pin&&hiddenAt&&Date.now()-hiddenAt>300000)lockNow()});
+
 /* =================== WIRING =================== */
 const bump=(id,d,n)=>{if(!d)return;S.logs[d]=S.logs[d]||{};S.logs[d][id]=Math.max(0,(S.logs[d][id]||0)+n);save();all()};
-function all(){renderHeader();renderToday();renderPlan();renderCalls();renderCoach();renderKpis()}
-const TABS=['today','plan','calls','learn','coach','kpis'];
+function all(){renderHeader();renderToday();renderPlan();renderCust();renderCalls();renderCoach();renderKpis()}
+const TABS=['today','plan','cust','calls','learn','coach','kpis'];
 function show(t){document.querySelectorAll('nav button').forEach(b=>b.setAttribute('aria-selected',b.dataset.t===t));document.querySelectorAll('.tab').forEach(s=>s.classList.toggle('on',s.id==='t-'+t));if(location.hash!=='#'+t)history.replaceState(null,'','#'+t);window.scrollTo(0,0)}
 document.querySelector('nav').addEventListener('click',e=>{const b=e.target.closest('button');if(b)show(b.dataset.t)});
 document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const D=b.dataset;
- if(D.p)bump(D.p,today(),1);if(D.m)bump(D.m,today(),-1);
+ if(D.p){bump(D.p,today(),1);toast(D.p)}if(D.m)bump(D.m,today(),-1);
  if(D.fp)bump(D.fp,$('fixDate').value,1);if(D.fm)bump(D.fm,$('fixDate').value,-1);
  if(D.go)show(D.go);
  if(D.kd){S.kpis.splice(+D.kd,1);S.mode='given';save();$('kpiEdit').innerHTML='';all()}
+ if(D.ce){const c=S.customers.find(x=>x.id===D.ce);if(c)openCust(null,c,false)}
+ if(D.cfd){const c=S.customers.find(x=>x.id===D.cfd);if(c){c.closed=true;save();all()}}
+ if(D.cdel){if(D.sure){S.customers=S.customers.filter(x=>x.id!==D.cdel);save();all()}else{b.dataset.sure=1;b.textContent='Tap again to delete'}}
  if(D.cc){const c=S.calls.find(x=>x.id===D.cc);if(c){c.closed=true;save();all()}}
  if(D.cx){if(D.sure){S.calls=S.calls.filter(x=>x.id!==D.cx);save();all()}else{b.dataset.sure=1;b.textContent='Tap again to delete'}}
 });
@@ -260,11 +357,12 @@ $('fGot').onclick=()=>mark(true);$('fMiss').onclick=()=>mark(false);
 $('lSearch').addEventListener('input',renderLearn);
 $('fixDate').addEventListener('change',renderFix);
 const copy=async(txt,msg,ok,fallback)=>{try{await navigator.clipboard.writeText(txt);$(msg).textContent=ok}catch(e){fallback()}};
-$('repCopy').onclick=()=>copy($('report').textContent,'repMsg','Report copied.',()=>{$('repMsg').textContent='Copy blocked here: select the report text and copy it.'});
+
 $('bkCopy').onclick=()=>copy(JSON.stringify(S),'bkMsg','Backup copied. Paste it into a note or message to yourself.',()=>{$('bkText').value=JSON.stringify(S);$('bkText').select();$('bkMsg').textContent='Copy blocked here: your backup is in the box below. Select it and copy.'});
 $('bkRestore').onclick=()=>{try{const d=JSON.parse($('bkText').value);if(!d||!Array.isArray(d.kpis))throw 0;S={...fresh(),...d};save();$('kpiEdit').innerHTML='';all();renderLearn();$('bkMsg').textContent='Restored.';$('bkText').value=''}catch(e){$('bkMsg').textContent='That doesn\'t look like a Rep coach backup.'}};
 addEventListener('claude:export',e=>e.detail.setRows('#callList',S.calls.map(c=>({Date:c.date,Customer:c.cust,List:listName(c.list),Outcome:outc(c.out).name,'Follow-up':c.follow||'',Notes:c.notes||''}))));
 if(!S.kpis.length)S.kpis=starterKpis();save();
+if(S.pin){$('lockBtn').hidden=false;lockNow()}
 renderLearn();all();nextCard();
 const h0=(location.hash||'').slice(1);if(TABS.includes(h0))show(h0);
 addEventListener('hashchange',()=>{const h=location.hash.slice(1);if(TABS.includes(h))show(h)});
